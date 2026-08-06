@@ -1,6 +1,12 @@
+<p align="center">
+   <img src="https://raw.githubusercontent.com/woowacourse-teams/2026-Devica/main/docs/images/logo.png" alt="Devica - W.R.B" width="100%">
+</p>
+
 # Devica
 
 > 내 사용 목적에 맞는 전자기기, 더 쉽게 결정하세요
+
+<br>
 
 Devica는 전자기기를 구매할 때 필요한 정보가 여러 곳에 흩어져 있어 결정을 어려워하는 사용자를 위한 서비스입니다.
 
