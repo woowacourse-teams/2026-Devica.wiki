@@ -1,6 +1,8 @@
-# 개발 환경 구축 결과
+# 개발 환경
 
 팀원 전원이 동일한 기준으로 제품을 개발·빌드·테스트·실행할 수 있는 환경을 구축했다. 이 문서는 그 구성과 실행 방법, 선택의 근거, 검토한 대안, 실제 확인 결과를 담는다.
+
+---
 
 ## 1. 개발 환경 구성 및 실행 방법
 
@@ -24,7 +26,7 @@
 
 ### 1-2. 로컬 실행 구조
 
-\`\`\`
+```
 ┌─────────────────────────────┐
 │  개발자 로컬                  │
 │                             │
@@ -37,44 +39,44 @@
 │  │  mysql-test :3307    │◄──────← 테스트용 DB
 │  └──────────────────────┘   │
 └─────────────────────────────┘
-\`\`\`
+```
 
 로컬에서 앱은 컨테이너에 넣지 않는다. 브레이크포인트와 즉시 재실행이 개발 속도를 좌우하므로 앱은 IDE에서 띄우고, 팀원 간 차이가 실제로 문제를 일으키는 DB만 컨테이너로 통일한다. 배포 시에는 앱과 DB를 각각 컨테이너로 분리해 실행한다(배포 문서에서 다룬다).
 
 | 구분 | 로컬 실행 | 로컬 테스트 |
 | --- | --- | --- |
-| 실행 주체 | IntelliJ ▶ | ./gradlew test |
+| 실행 주체 | IntelliJ ▶ | `./gradlew test` |
 | 붙는 DB | devica-mysql :3306 | devica-mysql-test :3307 |
 | 읽는 설정 | application.yml + application-local.yml | src/test/resources/application.yml |
 | 활성 프로파일 | local (profiles.default) | 없음 (default) |
 | ddl-auto | update | create-drop |
 | 데이터 보존 | 볼륨 mysql-data, 재시작해도 유지 | 볼륨 없음 |
 
-docker compose up -d 한 번이면 두 DB가 함께 뜨므로, 앱을 켜둔 채 테스트를 돌려도 서로의 데이터를 건드리지 않는다.
+`docker compose up -d` 한 번이면 두 DB가 함께 뜨므로, 앱을 켜둔 채 테스트를 돌려도 서로의 데이터를 건드리지 않는다.
 
-테스트는 별도 프로파일을 쓰지 않는다. src/test/resources/application.yml이 클래스패스 우선순위에 따라 main의 application.yml을 대체하므로(병합이 아니다), 테스트는 자동으로 3307 포트를 바라본다. 대신 main에 적은 값 중 테스트에도 필요한 것은 이 파일에 다시 적어야 한다.
+테스트는 별도 프로파일을 쓰지 않는다. `src/test/resources/application.yml`이 클래스패스 우선순위에 따라 main의 `application.yml`을 대체하므로(병합이 아니다), 테스트는 자동으로 3307 포트를 바라본다. 대신 main에 적은 값 중 테스트에도 필요한 것은 이 파일에 다시 적어야 한다.
 
 ### 1-3. 사전 준비물
 
 | 항목 | 확인 명령 |
 | --- | --- |
-| JDK 21 (Eclipse Temurin 권장) | java -version |
-| Docker Desktop | docker compose version |
-| Git | git --version |
+| JDK 21 (Eclipse Temurin 권장) | `java -version` |
+| Docker Desktop | `docker compose version` |
+| Git | `git --version` |
 | IntelliJ IDEA (Community/Ultimate 무관) | — |
 
 ### 1-4. 최초 세팅
 
-1) 저장소 클론 후 IntelliJ로 열기
+**1) 저장소 클론 후 IntelliJ로 열기**
 
-\`\`\`
+```
 git clone <저장소 URL>
 cd devica
-\`\`\`
+```
 
 File > Open → 클론한 폴더 선택 → "Load Gradle Project".
 
-2) IntelliJ 설정
+**2) IntelliJ 설정**
 
 | 위치 | 설정값 |
 | --- | --- |
@@ -85,32 +87,32 @@ File > Open → 클론한 폴더 선택 → "Load Gradle Project".
 
 앞의 두 개는 필수다. 인코딩이 MS949로 잡혀 있으면 한글이 컴파일 시점에 깨진다.
 
-3) DB 컨테이너 실행
+**3) DB 컨테이너 실행**
 
-\`\`\`
+```
 docker compose up -d
 docker compose ps
-\`\`\`
+```
 
 두 컨테이너 모두 (healthy)가 될 때까지 기다린다. 최초 실행 시 health: starting 상태에서 앱을 띄우면 연결에 실패한다.
 
-4) 애플리케이션 실행
+**4) 애플리케이션 실행**
 
 IntelliJ에서 DevicaApplication을 실행한다. 아래 로그가 보이면 성공이다.
 
-\`\`\`
+```
 No active profile set, falling back to 1 default profile: "local"
 Tomcat started on port 8080 (http)
 Started DevicaApplication in x.xxx seconds
-\`\`\`
+```
 
 컨트롤러가 없는 동안 http://localhost:8080 은 404가 정상이다.
 
-5) 테스트 실행
+**5) 테스트 실행**
 
-\`\`\`
+```
 ./gradlew test          # Windows: .\gradlew.bat test
-\`\`\`
+```
 
 BUILD SUCCESSFUL이 나오면 세팅 완료다.
 
@@ -118,14 +120,14 @@ BUILD SUCCESSFUL이 나오면 세팅 완료다.
 
 | 하려는 일 | 명령 |
 | --- | --- |
-| DB 컨테이너 켜기 / 끄기 | docker compose up -d / docker compose down |
-| 컨테이너 상태 확인 | docker compose ps |
-| DB 접속 | docker compose exec mysql mysql -uroot -proot devica |
-| 개발 DB 초기화 | docker compose down -v && docker compose up -d |
-| 전체 테스트 | ./gradlew test |
-| PR 전 검증 (컴파일 + 테스트) | ./gradlew build |
+| DB 컨테이너 켜기 / 끄기 | `docker compose up -d` / `docker compose down` |
+| 컨테이너 상태 확인 | `docker compose ps` |
+| DB 접속 | `docker compose exec mysql mysql -uroot -proot devica` |
+| 개발 DB 초기화 | `docker compose down -v && docker compose up -d` |
+| 전체 테스트 | `./gradlew test` |
+| PR 전 검증 (컴파일 + 테스트) | `./gradlew build` |
 
-Gradle 명령은 항상 로컬 설치본이 아니라 Wrapper(./gradlew, Windows는 .\gradlew.bat)로 실행한다. 버전이 고정되어야 빌드 결과가 팀원 간에 같아진다.
+Gradle 명령은 항상 로컬 설치본이 아니라 Wrapper(`./gradlew`, Windows는 `.\gradlew.bat`)로 실행한다. 버전이 고정되어야 빌드 결과가 팀원 간에 같아진다.
 
 ### 1-6. 공통 환경 설정
 
@@ -138,6 +140,8 @@ Gradle 명령은 항상 로컬 설치본이 아니라 Wrapper(./gradlew, Windows
 | .gitattributes | 줄바꿈을 LF로 정규화해 Windows/Mac 혼용 시 전체 파일 변경 오탐 방지 |
 
 포트가 충돌하는 팀원은 설정 파일을 고치는 대신 환경변수로 덮어쓴다(DB_PORT, TEST_DB_PORT). 설정 파일을 직접 수정하면 그 변경이 PR에 섞여 다른 팀원의 환경을 깨뜨린다.
+
+---
 
 ## 2. 주요 기술 선택 — 판단 근거와 검토한 대안
 
@@ -245,6 +249,8 @@ SQL 파일로 스키마 변경 이력을 관리해 누가 언제 무엇을 바�
 공개된 다른 스타일도 검증되어 있으나, 팀이 이미 써본 wooteco 스타일이 합의 비용 없이 바로 적용된다. Checkstyle은 규칙 위반 시 빌드를 실패시켜 강제할 수 있지만, 규칙 세트를 고르고 합의하는 비용이 먼저 들고 초반에는 "로직은 멀쩡한데 스타일 때문에 PR이 막히는" 상황을 겪는다.
 
 > 트레이드오프: 스타일에 강제력이 없다. 팀원이 설정하지 않으면 막을 방법이 없고, 리뷰에서 지적하는 것으로 대신한다. 스타일 지적이 반복되기 시작하면 그때가 Checkstyle 도입 시점이다.
+
+---
 
 ## 3. 환경 재현 및 실행 확인 결과
 
